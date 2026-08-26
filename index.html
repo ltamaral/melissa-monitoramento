@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Melissa Monitoramento — Centro de operações para drones em tempo real">
+  <title>Melissa Monitoramento | Centro de Operações</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--1"></div>
+    <div class="ambient-orb ambient-orb--2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="app-shell">
+
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="url(#brandGrad)"/><path d="M20 8l3 9h-6l3-9zm-8 14l8-4 8 4-8 4-8-4zm0 6l8 4 8-4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/><defs><linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#00d4aa"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Melissa<span>Monitoramento</span></h1>
+          <p>Centro de Operações · Tempo Real</p>
+        </div>
+      </div>
+
+      <nav class="layout-switch" aria-label="Layouts de visualização">
+        <button class="layout-btn active" data-layout="1x1">
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="14" height="14" rx="2"/></svg>
+          1×1
+        </button>
+        <button class="layout-btn" data-layout="2x2">
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+          2×2
+        </button>
+        <button class="layout-btn" data-layout="video-map">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="6" height="12" rx="1"/><path d="M9 4h6v8H9z"/></svg>
+          Mapa
+        </button>
+      </nav>
+
+      <div class="header-meta">
+        <div class="meta-chip live-indicator">
+          <span class="live-dot"></span>
+          <span>AO VIVO</span>
+        </div>
+        <time id="header-clock" class="meta-chip meta-clock">--</time>
+        <span class="meta-chip meta-stat" id="active-drones-count">0 online</span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div class="dashboard" id="dashboard" data-layout="1x1">
+
+        <section class="panel panel-video" id="video-panel" aria-label="Feeds de câmera">
+          <header class="panel-header">
+            <div class="panel-title">
+              <span class="panel-icon">📡</span>
+              <div>
+                <h2>Feeds de Câmera</h2>
+                <p>Transmissão em tempo real</p>
+              </div>
+            </div>
+          </header>
+          <div class="panel-body">
+            <div class="camera-grid" id="camera-grid" data-layout="1x1"></div>
+          </div>
+        </section>
+
+        <section class="panel panel-map hidden" id="map-panel" aria-label="Mapa de rastreamento">
+          <header class="panel-header">
+            <div class="panel-title">
+              <span class="panel-icon">🗺️</span>
+              <div>
+                <h2>Rastreamento GPS</h2>
+                <p>Posição e trajetória</p>
+              </div>
+            </div>
+          </header>
+          <div class="panel-body panel-body--map">
+            <div id="map" class="map-container"></div>
+            <aside class="map-sidebar" id="map-sidebar" aria-label="Telemetria">
+              <header class="sidebar-header">
+                <h3>Telemetria</h3>
+                <span class="sidebar-badge" id="sidebar-drones-badge">0 ativos</span>
+              </header>
+              <div class="telemetry-cards" id="telemetry-cards"></div>
+            </aside>
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-dot online"></span> Online</span>
+              <span class="legend-item"><span class="legend-dot reconnecting"></span> Reconectando</span>
+              <span class="legend-item"><span class="legend-dot offline"></span> Offline</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span>Melissa v1.0</span>
+      <span class="footer-sep">·</span>
+      <span>WebRTC + HLS + Leaflet</span>
+      <span class="footer-sep">·</span>
+      <span>Confitec</span>
+    </footer>
+  </div>
+
+  <div class="focused-overlay hidden" id="focused-overlay" role="dialog" aria-modal="true" aria-label="Visualização focada">
+    <div class="focused-toolbar">
+      <span class="focused-title" id="focused-title">CÂMERA FOCADA</span>
+      <button class="btn-close-focus" id="close-focus-btn">✕ Fechar (Esc)</button>
+    </div>
+    <div class="focused-player-container" id="focused-player-container"></div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Segredos e credenciais — NUNCA commitar
+server/.env
+.env
+.env.*
+!.env.example
+!server/.env.example
+
+# Streams gerados localmente
+server/hls_output/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# Assets temporários de chat (opcional)
+assets/
